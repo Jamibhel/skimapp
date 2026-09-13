@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skim</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <header class="popup-header">
+      <div class="logo">Skim<span class="logo-dot">.</span></div>
+      <div class="tagline">in-situ risk scanner</div>
+    </header>
+
+    <!-- Role Filter -->
+    <div class="role-bar">
+      <label for="role-select">Review Lens:</label>
+      <select id="role-select">
+        <option value="buyer">Buyer / Consumer</option>
+        <option value="tenant">Tenant / Renter</option>
+        <option value="employee">Employee / Worker</option>
+        <option value="freelancer">Freelancer / Contractor</option>
+        <option value="neutral">General / Neutral</option>
+      </select>
+    </div>
+
+    <!-- Scan Actions -->
+    <div id="idle-view" class="view-state">
+      <p class="scan-prompt">Scan this page’s Terms of Service, agreement, or privacy policy to spot traps.</p>
+      <button id="btn-scan-page" class="btn-primary">⚡ Scan Current Page</button>
+      <div class="privacy-tag">🔒 Zero file storage. Processed in-memory.</div>
+    </div>
+
+    <!-- Loading View -->
+    <div id="loading-view" class="view-state hidden">
+      <div class="spinner"></div>
+      <div id="loading-text" class="loading-msg">Extracting page terms…</div>
+    </div>
+
+    <!-- Results View -->
+    <div id="results-view" class="view-state hidden">
+      <div class="results-meta">
+        <span id="doc-type-badge" class="doc-badge">Terms</span>
+        <button id="btn-rescan" class="btn-text">Rescan</button>
+      </div>
+      <h3 id="doc-summary" class="doc-summary">Summary loading...</h3>
+
+      <!-- Risk Flags Section -->
+      <div class="flags-container">
+        <div class="section-title">⚠️ Flagged Clauses</div>
+        <div id="flags-list" class="flags-list"></div>
+      </div>
+
+      <!-- Key Points Section -->
+      <div class="keypoints-container">
+        <div class="section-title">📋 Key Terms</div>
+        <ul id="keypoints-list" class="keypoints-list"></ul>
+      </div>
+    </div>
+
+    <!-- Error View -->
+    <div id="error-view" class="view-state hidden">
+      <div class="error-msg" id="error-text">Failed to scan page.</div>
+      <button id="btn-retry" class="btn-secondary">Try Again</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
