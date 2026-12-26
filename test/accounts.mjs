@@ -136,6 +136,41 @@ try {
     await page.getByText('The fee went up.').first().waitFor()
   })
 
+  await step('shows a review in the vault while it is still saving', async () => {
+    await page.goto(base)
+    await page.locator('input[type=file]:not([capture])').setInputFiles('test/files/lease.pdf')
+    await page.getByText('Renews by itself').waitFor()
+    await page.route(/documents:commit/, async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue() })
+    await button('Save to my vault').click()
+    await button('📁 My Vault').click()
+    await page.locator('.vault-item-title').waitFor()
+    await page.unroute(/documents:commit/)
+    await button('Close vault').click()
+  })
+
+  await step('signs out while another Skim tab is asleep', async () => {
+    // Android can freeze a background tab in the middle of reading Firebase's database, which locks it for every other tab.
+    const asleep = await page.context().newPage()
+    await asleep.goto(base + '/offline.html')
+    await asleep.evaluate(() => new Promise((resolve, reject) => {
+      const open = indexedDB.open('firebaseLocalStorageDb', 1)
+      open.onerror = () => reject(open.error)
+      open.onupgradeneeded = () => open.result.createObjectStore('firebaseLocalStorage', { keyPath: 'fbase_key' })
+      open.onsuccess = () => {
+        const store = open.result.transaction('firebaseLocalStorage').objectStore('firebaseLocalStorage')
+        const hold = () => { store.count().onsuccess = hold; resolve() }
+        hold()
+      }
+    }))
+    await page.bringToFront()
+    await button('Sign out').click()
+    await button('Sign in').waitFor({ timeout: 8000 })
+    await button('Sign in').click()
+    await fill('a long password')
+    await button('📁 My Vault').waitFor()
+    await asleep.close()
+  })
+
   await step('signs out and in, with clear errors', async () => {
     await button('Sign out').click()
     await button('Sign in').click()

@@ -69,6 +69,7 @@ try {
     assert.ok(await page.getByText('section 127').isVisible())
     assert.equal(await page.getByText('Invented law').count(), 0)
     assert.equal(await page.locator('.flag-explanation img').count(), 0)
+    assert.match(await page.locator('.flag-explanation').first().textContent(), /renews for all tenants/)
     await noOverflow()
     await snap('review')
   })

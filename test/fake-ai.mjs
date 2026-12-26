@@ -7,7 +7,7 @@ const review = {
   keyPoints: [{ label: 'Payment', detail: 'Paid after 60 days.', sourceSnippet: 'payment' }],
   flags: [
     { severity: 'low', title: 'Small print', explanation: 'Minor.' },
-    { severity: 'high', title: 'Renews by itself', explanation: '<img src=x onerror=alert(1)> It renews.', recommendation: 'Can this be monthly?', suggestedWording: 'Either side may cancel with 30 days’ notice.', sourceSnippet: 'agreement' },
+    { severity: 'high', title: 'Renews by itself', explanation: '<img src=x onerror=alert(1)> It renews for *all* tenants.', recommendation: 'Can this be monthly?', suggestedWording: 'Either side may cancel with 30 days’ notice.', sourceSnippet: 'agreement' },
   ],
   actionableChecklist: ['Ask for the deposit rules.'],
   deadlines: [{ title: 'Last day to cancel', date: '2027-03-01', timing: '30 days before it ends' }, { title: 'Notice', date: 'soon', timing: 'Unclear' }],

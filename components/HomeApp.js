@@ -16,6 +16,7 @@ export default function HomeApp({ privacy }) {
   const [opened, setOpened] = useState(null)
   const [user, setUser] = useState(null)
   const [modal, setModal] = useState('') // auth | vault | scanner
+  const [accountError, setAccountError] = useState('')
 
   useEffect(() => watchUser(setUser), [])
 
@@ -23,6 +24,14 @@ export default function HomeApp({ privacy }) {
     setMode(next)
     setOpened(null)
     setRound((n) => n + 1)
+  }
+  const leave = async () => {
+    setAccountError('')
+    try {
+      await signOut()
+    } catch (err) {
+      setAccountError(`You’re still signed in. ${err.message}`)
+    }
   }
   const Current = mode === 'single' ? Reviewer : Comparer
 
@@ -43,7 +52,7 @@ export default function HomeApp({ privacy }) {
                 <span className="user-avatar-badge">👤</span>
                 <span className="user-email-text">{user.email?.split('@')[0]}</span>
               </div>
-              <button type="button" className="btn-signout" onClick={() => signOut().catch(() => {})}>Sign out</button>
+              <button type="button" className="btn-signout" onClick={leave}>Sign out</button>
             </div>
           ) : accountsOn && (
             <button type="button" className="btn-signin" onClick={() => setModal('auth')}>Sign in</button>
@@ -57,6 +66,8 @@ export default function HomeApp({ privacy }) {
           </div>
         )}
       </header>
+
+      {accountError && <p className="add-error" role="alert">{accountError}</p>}
 
       <Current key={`${mode}-${round}`} privacy={privacy} user={user} opened={opened} onStage={setStage}>
         <div className="hero-container">
