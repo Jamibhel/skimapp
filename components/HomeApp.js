@@ -64,7 +64,7 @@ export default function HomeApp({ privacy }) {
           <p className="hero-sub">Photograph or upload a contract. Skim explains it in plain words and points out what to watch for.</p>
         </div>
       </Current>
-      {stage === 'idle' && <InstallPrompt />}
+      <InstallPrompt show={stage === 'idle'} />
 
       <AuthModal isOpen={modal === 'auth'} onClose={() => setModal('')} />
       <UserVaultDrawer

@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 
 // Android can ask to install. iPhones can't, so people are shown the steps.
-export default function InstallPrompt() {
+// It stays mounted and only hides, because the browser makes its offer once per page load.
+export default function InstallPrompt({ show }) {
   const [offer, setOffer] = useState(null) // 'iphone', or the browser's own install request
 
   useEffect(() => {
@@ -17,7 +18,7 @@ export default function InstallPrompt() {
     return () => { removeEventListener('beforeinstallprompt', ready); removeEventListener('appinstalled', done) }
   }, [])
 
-  if (!offer) return null
+  if (!offer || !show) return null
   const hide = () => { localStorage.setItem('skim-install-hidden', '1'); setOffer(null) }
   return (
     <aside className="install-card">

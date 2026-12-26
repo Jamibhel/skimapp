@@ -90,6 +90,21 @@ try {
     await snap('questions')
   })
 
+  await step('still offers the install on Android after a review', async () => {
+    const android = await browser.newContext({ ...devices['Pixel 7'], defaultBrowserType: undefined })
+    const tab = await android.newPage()
+    const card = tab.getByText('Put Skim on your Home Screen')
+    await tab.goto(base, { waitUntil: 'networkidle' })
+    await tab.evaluate(() => dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })))
+    await card.waitFor()
+    await tab.locator('input[type=file]:not([capture])').setInputFiles(file('lease.pdf'))
+    await tab.getByText('Renews by itself').waitFor()
+    assert.equal(await card.count(), 0)
+    await tab.getByRole('button', { name: 'New review' }).click()
+    await card.waitFor({ timeout: 5000 })
+    await android.close()
+  })
+
   await step('reads two photographed pages in order', async () => {
     await home()
     const camera = page.locator('input[capture]')
