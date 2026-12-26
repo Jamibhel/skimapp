@@ -13,8 +13,10 @@ function ScanInner() {
   const [sourceHost, setSourceHost] = useState('')
 
   useEffect(() => {
-    const rawText = searchParams.get('text') || ''
-    const host = searchParams.get('src') || 'Web Document'
+    // The words come after the #, which browsers never send to the server. Older bookmarks still use ?text=.
+    const hash = new URLSearchParams(location.hash.slice(1))
+    const rawText = hash.get('text') || searchParams.get('text') || ''
+    const host = hash.get('src') || searchParams.get('src') || 'Web Document'
     setSourceHost(host)
     setDocumentText(rawText)
 

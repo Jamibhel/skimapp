@@ -2,13 +2,14 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { TOOLS, getToolBySlug, getAllToolSlugs } from '../../../data/tools'
 import ToolWorkspace from './ToolWorkspace'
+import { privacyNote } from '@/lib/privacy'
 
 export async function generateStaticParams() {
   return getAllToolSlugs().map((slug) => ({ slug }))
 }
 
 export async function generateMetadata({ params }) {
-  const tool = getToolBySlug(params.slug)
+  const tool = getToolBySlug((await params).slug)
   if (!tool) return {}
 
   return {
@@ -25,8 +26,8 @@ export async function generateMetadata({ params }) {
   }
 }
 
-export default function ToolPage({ params }) {
-  const tool = getToolBySlug(params.slug)
+export default async function ToolPage({ params }) {
+  const tool = getToolBySlug((await params).slug)
   if (!tool) notFound()
 
   // Find related tool objects
@@ -67,7 +68,7 @@ export default function ToolPage({ params }) {
     <div className="tool-seo-page">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaJson) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaJson).replace(/</g, '\\u003c') }}
       />
 
       <nav className="tool-breadcrumb">
@@ -77,7 +78,7 @@ export default function ToolPage({ params }) {
       </nav>
 
       {/* Main Interactive Tool Workspace with pre-configured role */}
-      <ToolWorkspace tool={tool} />
+      <ToolWorkspace tool={tool} privacy={privacyNote()} />
 
       {/* Structured SEO & Educational Content */}
       <section className="seo-content-section">

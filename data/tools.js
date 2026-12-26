@@ -3,7 +3,7 @@
     slug: 'lease-agreement-analyzer',
     name: 'Lease Agreement Risk Analyzer',
     meta_title: 'Lease Agreement Analyzer | Check Rent Traps Free — Skim',
-    meta_description: 'Scan residential leases for hidden fees, entry notice violations, and early termination traps. Instant, private in-browser analysis.',
+    meta_description: 'Scan residential leases for hidden fees, entry notice violations, and early termination traps. Clear answers in plain words.',
     h1: 'Lease Agreement Analyzer | Catch Hidden Landlord Traps Free',
     tagline: 'Spot auto-renewals, deposit retention clauses, and unfair tenant liabilities in seconds.',
     defaultRole: 'tenant',
@@ -18,7 +18,7 @@
     how_to_steps: [
       {
         name: 'Upload your lease',
-        text: 'Drag and drop your PDF, DOCX, or TXT lease file into the secure in-browser scanner.',
+        text: 'Drag and drop your PDF, DOCX, or TXT lease file into Skim, or photograph each page.',
       },
       {
         name: 'Review highlighted risk flags',
@@ -32,7 +32,7 @@
     faqs: [
       {
         q: 'Is my lease document uploaded to your servers or stored in a database?',
-        a: 'No. Skim extracts document text entirely in your browser using local WebAssembly. Your raw file never touches our servers.',
+        a: 'Your file stays on your device. Its words are sent to an AI service to write the review. Skim stores them only if you sign in and save the review, and you can delete saved reviews at any time.',
       },
       {
         q: 'Can Skim catch automatic lease renewal clauses?',

@@ -9,7 +9,7 @@ export default function BookmarkletModal({ isOpen, onClose }) {
   if (!isOpen) return null
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'
-  const bookmarkletHref = `javascript:(function(){const sel=window.getSelection()?.toString()?.trim();const text=sel&&sel.length>40?sel:document.body.innerText.replace(/\\s+/g,' ').trim();const host=window.location.hostname;const w=450,h=840;const left=(window.screen.availWidth||screen.width)-w-20;const top=40;const scanUrl='${origin}/scan?src='+encodeURIComponent(host)+'&text='+encodeURIComponent(text.slice(0,35000));window.open(scanUrl,'skim_scan_win','width='+w+',height='+h+',left='+left+',top='+top+',menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes');})();`
+  const bookmarkletHref = `javascript:(function(){const sel=window.getSelection()?.toString()?.trim();const text=sel&&sel.length>40?sel:document.body.innerText.replace(/\\s+/g,' ').trim();const host=window.location.hostname;const w=450,h=840;const left=(window.screen.availWidth||screen.width)-w-20;const top=40;const scanUrl='${origin}/scan#src='+encodeURIComponent(host)+'&text='+encodeURIComponent(text.slice(0,35000));window.open(scanUrl,'skim_scan_win','width='+w+',height='+h+',left='+left+',top='+top+',menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes');})();`
 
   const handleCopy = () => {
     navigator.clipboard.writeText(bookmarkletHref)
@@ -25,7 +25,7 @@ export default function BookmarkletModal({ isOpen, onClose }) {
 4. Unilateral Modifications: Company reserves the right to modify pricing and terms at any time without prior notice.`
     const w = 450, h = 840
     const left = (window.screen?.availWidth || screen.width) - w - 20
-    const scanUrl = `${origin}/scan?src=Demo%20Agreement&text=${encodeURIComponent(sample)}`
+    const scanUrl = `${origin}/scan#src=Demo%20Agreement&text=${encodeURIComponent(sample)}`
     window.open(scanUrl, 'skim_scan_win', `width=${w},height=${h},left=${left},top=40,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes`)
     onClose()
   }

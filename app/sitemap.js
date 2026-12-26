@@ -1,7 +1,7 @@
 import { TOOLS } from '../data/tools'
 
 export default function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://skim.app'
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://skimapextension.vercel.app'
 
   const toolRoutes = TOOLS.map((tool) => ({
     url: `${baseUrl}/tools/${tool.slug}`,

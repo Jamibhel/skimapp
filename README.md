@@ -1,68 +1,33 @@
 # Skim
 
-Drop in a contract, lease, or terms of service — get the key points and any
-red flags back in plain language. PDF/DOCX/TXT supported.
+Photograph or upload a contract and see what to watch for, in plain words. Works in any browser, and installs on iPhone and Android from the browser.
 
-## How it works
+- Reads PDF, Word (.docx), TXT, photos and scanned PDFs. Photos and scans must be in English.
+- Files and photos are read on the person's device. Only the text goes to the server, and from there to one AI service.
+- Text is stored only when a signed-in person saves a review.
+- On Android, Skim appears in the share menu of other apps once it's installed. iPhones don't offer this to web apps.
 
-- Text extraction (`pdf.js`, `mammoth.js`) happens entirely in the browser —
-  the raw file never leaves the user's machine.
-- The extracted **text** is sent to `/api/analyze`, a server route that calls
-  the Claude API with your key and returns structured JSON (summary, key
-  points, flagged clauses).
-- The API key lives only on the server (`ANTHROPIC_API_KEY`), never shipped
-  to the client.
+## Run and test
 
-## Local setup
+    npm install
+    cp .env.example .env.local   # then fill it in
+    npm run dev
+    npm run build && npm test    # phone-sized Chrome, with a stand-in for the AI service
+    npm run test:accounts        # sign-in, saving and firestore.rules, on Firebase's local emulators (needs Java and firebase-tools; run the build again afterwards)
 
-```bash
-npm install
-cp .env.example .env.local   # then paste in your key
-npm run dev
-```
+## Put it online
 
-Get a key at [console.anthropic.com](https://console.anthropic.com/settings/keys).
-Open [http://localhost:3000](http://localhost:3000).
+1. Create a Firebase project on the free Spark plan. Turn on Email/Password and Google under Authentication, add the site's address under Authorized domains, create a Firestore database, and publish `firestore.rules`.
+2. Add the values in `.env.example` to the hosting service. The build command must be `npm run build`, because it also copies the photo reader into `public/vendor`.
+3. Deploy again after changing a value: the privacy note is written when the site is built.
 
-## Deploying
+## AI service
 
-Works on any platform that runs Next.js (Vercel, Cloudflare Pages via
-`@cloudflare/next-on-pages`, Render, Fly.io, your own Node server). The only
-required setup step anywhere you deploy: set the `ANTHROPIC_API_KEY`
-environment variable in that platform's dashboard.
+Skim uses the first service in `.env.example` that has a key, and never falls back to another. On Google's free plan, Google may read and learn from what people send; the app says so when that key is in use.
 
-**Vercel** (simplest path):
+## Limits
 
-```bash
-npm i -g vercel
-vercel
-# then in the Vercel dashboard: Project Settings → Environment Variables
-# add ANTHROPIC_API_KEY, redeploy
-```
-
-## Before this goes in front of real users
-
-- **Rate limiting.** `app/api/analyze/route.js` has a basic in-memory limiter
-  (20 requests/hour per IP). It resets on cold starts and isn't shared across
-  serverless instances, so treat it as a placeholder — swap in Upstash Redis
-  or Vercel KV for anything with real traffic.
-- **Large documents.** Text is truncated at ~40,000 characters before being
-  sent for analysis. Very long contracts will only be analyzed up through
-  that point — consider chunking + multiple calls, or surfacing a warning in
-  the UI when truncation happens.
-- **Scanned PDFs.** `pdf.js` extracts embedded text only. A scanned/image-only
-  PDF will come back empty and the app will show an error. Add OCR (e.g. via
-  Tesseract.js) if that's a common case for your users.
-- **Cost.** Each analysis is one Claude API call. Keep an eye on usage in the
-  [Anthropic Console](https://console.anthropic.com) as traffic grows, and
-  consider caching results for identical documents.
-
-## Project structure
-
-```
-app/
-  layout.js          — fonts + pdf.js/mammoth script tags
-  page.js             — the UI (upload, loading, results states)
-  globals.css         — design system
-  api/analyze/route.js — server route that calls the Claude API
-```
+- 20 reviews, 20 comparisons and 40 questions an hour for each internet address, counted separately by each copy of the server. A Vercel firewall rate limit on `/api/` covers all copies in one region: 20 requests in 10 minutes for each address.
+- Without the Firebase values, sign-in is hidden and reviews still work.
+- 250,000 characters a document, 25 MB a file, 15 pages for a scanned PDF.
+- `lib/rules.js` is a copy of the desktop app's local rules. Re-check them regularly.

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { deleteItem, listItems } from '@/lib/firebase'
 
 export default function UserVaultDrawer({
   isOpen,
@@ -14,53 +14,31 @@ export default function UserVaultDrawer({
   const [reviews, setReviews] = useState([])
   const [comparisons, setComparisons] = useState([])
   const [loading, setLoading] = useState(false)
-
-  const supabase = createClient()
-
-  const fetchVaultData = async () => {
-    if (!user) return
-    setLoading(true)
-    try {
-      const [revRes, compRes] = await Promise.all([
-        supabase
-          .from('contract_reviews')
-          .select('*')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false }),
-        supabase
-          .from('contract_comparisons')
-          .select('*')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false }),
-      ])
-
-      if (revRes.data) setReviews(revRes.data)
-      if (compRes.data) setComparisons(compRes.data)
-    } catch (err) {
-      console.error('Error loading vault:', err)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    if (isOpen && user) {
-      fetchVaultData()
-    }
+    if (!isOpen || !user) return
+    let current = true
+    setReviews([])
+    setComparisons([])
+    setError('')
+    setLoading(true)
+    Promise.all([listItems('reviews'), listItems('comparisons')])
+      .then(([r, c]) => { if (current) { setReviews(r); setComparisons(c) } })
+      .catch((err) => { if (current) setError(err.message) })
+      .finally(() => { if (current) setLoading(false) })
+    return () => { current = false }
   }, [isOpen, user])
 
-  const deleteReview = async (id, e) => {
+  const remove = async (kind, id, setList, e) => {
     e.stopPropagation()
-    if (!confirm('Are you sure you want to remove this saved review?')) return
-    await supabase.from('contract_reviews').delete().eq('id', id)
-    setReviews((prev) => prev.filter((r) => r.id !== id))
-  }
-
-  const deleteComparison = async (id, e) => {
-    e.stopPropagation()
-    if (!confirm('Are you sure you want to remove this saved comparison?')) return
-    await supabase.from('contract_comparisons').delete().eq('id', id)
-    setComparisons((prev) => prev.filter((c) => c.id !== id))
+    if (!confirm('Delete this from your vault?')) return
+    try {
+      await deleteItem(kind, id)
+      setList((old) => old.filter((item) => item.id !== id))
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
   if (!isOpen) return null
@@ -99,15 +77,16 @@ export default function UserVaultDrawer({
         </div>
 
         <div className="drawer-content">
+          {error && <p className="add-error" role="alert">{error}</p>}
           {loading && <div className="vault-loading">Loading saved vault files…</div>}
 
-          {!loading && tab === 'reviews' && (
+          {!loading && !error && tab === 'reviews' && (
             <div className="vault-list">
               {reviews.length === 0 ? (
                 <div className="vault-empty">
                   <span className="empty-icon">📁</span>
                   <p>No saved reviews yet.</p>
-                  <span>Upload any contract while signed in to automatically save it to your vault.</span>
+                  <span>After a review, tap “Save to my vault” to keep it here.</span>
                 </div>
               ) : (
                 reviews.map((r) => (
@@ -115,39 +94,28 @@ export default function UserVaultDrawer({
                     key={r.id}
                     className="vault-item"
                     onClick={() => {
-                      onLoadReview({
-                        analysis: {
-                          documentType: r.document_type,
-                          parties: r.parties,
-                          summary: r.summary,
-                          flags: r.flags,
-                          keyPoints: r.key_points,
-                          actionableChecklist: r.actionable_checklist,
-                        },
-                        rawText: r.raw_text,
-                        role: r.role_lens,
-                      })
+                      onLoadReview(r)
                       onClose()
                     }}
                   >
                     <div className="vault-item-header">
-                      <span className="vault-item-badge">{r.document_type || 'Contract'}</span>
+                      <span className="vault-item-badge">{r.data.analysis.documentType || 'Contract'}</span>
                       <span className="vault-item-date">
-                        {new Date(r.created_at).toLocaleDateString(undefined, {
+                        {r.createdAt.toLocaleDateString(undefined, {
                           month: 'short',
                           day: 'numeric',
                           year: 'numeric',
                         })}
                       </span>
                     </div>
-                    <div className="vault-item-title">{r.summary?.slice(0, 100)}…</div>
+                    <div className="vault-item-title">{r.data.analysis.summary?.slice(0, 100)}…</div>
                     <div className="vault-item-footer">
                       <span className="vault-item-flags">
-                        ⚠️ {r.flags?.length || 0} risk flags
+                        ⚠️ {r.data.analysis.flags?.length || 0} risk flags
                       </span>
                       <button
                         className="vault-btn-delete"
-                        onClick={(e) => deleteReview(r.id, e)}
+                        onClick={(e) => remove('reviews', r.id, setReviews, e)}
                         title="Delete from vault"
                       >
                         🗑️
@@ -159,13 +127,13 @@ export default function UserVaultDrawer({
             </div>
           )}
 
-          {!loading && tab === 'comparisons' && (
+          {!loading && !error && tab === 'comparisons' && (
             <div className="vault-list">
               {comparisons.length === 0 ? (
                 <div className="vault-empty">
                   <span className="empty-icon">⚖️</span>
                   <p>No saved comparisons yet.</p>
-                  <span>Compare two contract versions while signed in to save the redline diff.</span>
+                  <span>After a comparison, tap “Save to my vault” to keep it here.</span>
                 </div>
               ) : (
                 comparisons.map((c) => (
@@ -173,39 +141,36 @@ export default function UserVaultDrawer({
                     key={c.id}
                     className="vault-item"
                     onClick={() => {
-                      onLoadComparison({
-                        comparison: c.comparison_data,
-                        role: c.role_lens,
-                      })
+                      onLoadComparison(c)
                       onClose()
                     }}
                   >
                     <div className="vault-item-header">
                       <span className={`risk-shift-badge ${
-                        c.risk_shift === 'improved'
+                        c.data.comparison.riskShift === 'improved'
                           ? 'badge-improved'
-                          : c.risk_shift === 'worsened'
+                          : c.data.comparison.riskShift === 'worsened'
                           ? 'badge-worsened'
                           : 'badge-neutral'
                       }`}>
-                        {c.risk_shift === 'improved' ? '🟢 Improved' : c.risk_shift === 'worsened' ? '🔴 Worsened' : '⚖️ Neutral'}
+                        {c.data.comparison.riskShift === 'improved' ? '🟢 Improved' : c.data.comparison.riskShift === 'worsened' ? '🔴 Worsened' : '⚖️ Neutral'}
                       </span>
                       <span className="vault-item-date">
-                        {new Date(c.created_at).toLocaleDateString(undefined, {
+                        {c.createdAt.toLocaleDateString(undefined, {
                           month: 'short',
                           day: 'numeric',
                           year: 'numeric',
                         })}
                       </span>
                     </div>
-                    <div className="vault-item-title">{c.change_summary?.slice(0, 110)}…</div>
+                    <div className="vault-item-title">{c.data.comparison.changeSummary?.slice(0, 110)}…</div>
                     <div className="vault-item-footer">
                       <span className="vault-item-sub">
-                        {c.draft_a_name || 'Draft A'} vs {c.draft_b_name || 'Draft B'}
+                        {c.name}
                       </span>
                       <button
                         className="vault-btn-delete"
-                        onClick={(e) => deleteComparison(c.id, e)}
+                        onClick={(e) => remove('comparisons', c.id, setComparisons, e)}
                         title="Delete from vault"
                       >
                         🗑️

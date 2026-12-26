@@ -1,32 +1,11 @@
-import { NextResponse } from 'next/server'
 import { runContractComparison } from '@/lib/ai'
+import { guarded } from '@/lib/guard'
+import { MAX_CHARS, pickRole } from '@/lib/options'
 
-export const runtime = 'nodejs'
+export const maxDuration = 180
 
-export async function POST(req) {
-  let body
-  try {
-    body = await req.json()
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON request payload.' }, { status: 400 })
-  }
-
-  const { textA, textB, role = 'neutral' } = body || {}
-  if (!textA || !textB || typeof textA !== 'string' || typeof textB !== 'string') {
-    return NextResponse.json(
-      { error: 'Both original (Version A) and revised (Version B) document texts are required.' },
-      { status: 400 }
-    )
-  }
-
-  try {
-    const comparison = await runContractComparison({ textA, textB, role })
-    return NextResponse.json(comparison)
-  } catch (err) {
-    console.error('Comparison error:', err)
-    return NextResponse.json(
-      { error: err.message || 'Failed to compare contract drafts.' },
-      { status: 500 }
-    )
-  }
-}
+export const POST = guarded('compare', 20, async ({ textA, textB, role }) => {
+  if (![textA, textB].every((t) => typeof t === 'string' && t.trim().length >= 25)) return { error: 'Add both versions of the contract first.' }
+  if (textA.length + textB.length > MAX_CHARS) return { error: 'Those documents are too long for Skim to compare.', status: 413 }
+  return { data: await runContractComparison({ textA, textB, role: pickRole(role) }) }
+})

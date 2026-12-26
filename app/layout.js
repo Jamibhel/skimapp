@@ -1,10 +1,20 @@
-import Script from 'next/script'
+import ServiceWorker from '@/components/ServiceWorker'
 import './globals.css'
 
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#12141c',
+}
+
 export const metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://skimapextension.vercel.app'),
+  appleWebApp: { capable: true, title: 'Skim', statusBarStyle: 'black-translucent' },
+  icons: { icon: '/icons/icon-192.png', apple: '/icons/apple-touch-icon.png' },
   title: 'Skim — reads the fine print',
   description:
-    'Drop in a contract, lease, or terms of service and get the key points and red flags in plain language.',
+    'Photograph or upload a contract, lease or terms of service and see the key points and red flags in plain words.',
 }
 
 export default function RootLayout({ children }) {
@@ -19,16 +29,8 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
-        {/* PDF and DOCX text extraction happen entirely client-side, no upload needed */}
-        <Script
-          src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
-          strategy="beforeInteractive"
-        />
-        <Script
-          src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"
-          strategy="beforeInteractive"
-        />
         {children}
+        <ServiceWorker />
       </body>
     </html>
   )
