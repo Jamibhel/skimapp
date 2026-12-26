@@ -148,6 +148,19 @@ try {
     await button('Close vault').click()
   })
 
+  await step('clears an open review when signing out', async () => {
+    await button('📁 My Vault').click()
+    await page.locator('.vault-item-title').first().click()
+    await page.getByText('Renews by itself').waitFor()
+    await button('Sign out').click()
+    await button('Sign in').waitFor()
+    await page.getByText('Renews by itself').waitFor({ state: 'detached' })
+    await page.getByText('Know what you’re').waitFor()
+    await button('Sign in').click()
+    await fill('a long password')
+    await button('📁 My Vault').waitFor()
+  })
+
   await step('signs out while another Skim tab is asleep', async () => {
     // Android can freeze a background tab in the middle of reading Firebase's database, which locks it for every other tab.
     const asleep = await page.context().newPage()

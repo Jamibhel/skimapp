@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AuthModal from './AuthModal'
 import BookmarkletModal from './BookmarkletModal'
 import Comparer from './Comparer'
@@ -18,13 +18,22 @@ export default function HomeApp({ privacy }) {
   const [modal, setModal] = useState('') // auth | vault | scanner
   const [accountError, setAccountError] = useState('')
 
-  useEffect(() => watchUser(setUser), [])
-
   const start = (next) => {
     setMode(next)
     setOpened(null)
     setRound((n) => n + 1)
   }
+
+  // Signing out clears the screen, so the next person on a shared phone can't read what was open.
+  const signedIn = useRef(false)
+  useEffect(() => watchUser((next) => {
+    if (signedIn.current && !next) {
+      start('single')
+      setModal('')
+    }
+    signedIn.current = Boolean(next)
+    setUser(next)
+  }), [])
   const leave = async () => {
     setAccountError('')
     try {
